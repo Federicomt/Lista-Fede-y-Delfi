@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Lista de regalos - Fede & Delfi</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #f5f3ff, #e0f2fe);
+      color: #111827;
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(79, 70, 229, 0.06);
+      color: #4f46e5;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      margin-bottom: 6px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .subtitle {
+      font-size: 0.98rem;
+      color: #4b5563;
+      margin-bottom: 16px;
+    }
+
+    .date {
+      font-size: 0.9rem;
+      color: #6b7280;
+    }
+
+    .alias-box {
+      margin: 24px auto 32px;
+      padding: 16px 20px;
+      border-radius: 16px;
+      background: white;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .alias-label {
+      font-size: 0.9rem;
+      color: #6b7280;
+    }
+
+    .alias-value {
+      font-weight: 600;
+      color: #111827;
+      background: #eef2ff;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-family: ui-monospace, Menlo, Monaco, Consolas, "Courier New", monospace;
+    }
+
+    .copy-btn {
+      border: none;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      background: #4f46e5;
+      color: white;
+      transition: transform 0.06s ease, box-shadow 0.06s ease, background 0.15s ease;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.3);
+    }
+
+    .copy-btn:active {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+
+    /* Grid de regalos */
+    .gifts-grid {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+
+    .gift-card {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 20px;
+      padding: 16px 16px 14px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .gift-image {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 16px;
+    }
+
+    .gift-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .gift-name {
+      font-weight: 600;
+      font-size: 1.02rem;
+    }
+
+    .gift-price {
+      font-size: 0.9rem;
+      color: #4f46e5;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .gift-desc {
+      font-size: 0.9rem;
+      color: #4b5563;
+      min-height: 34px;
+    }
+
+    .progress-container {
+      margin-top: 4px;
+    }
+
+    .progress-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #6b7280;
+      margin-bottom: 4px;
+    }
+
+    .progress-bar-outer {
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      height: 10px;
+    }
+
+    .progress-bar-inner {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #6366f1, #ec4899);
+      transition: width 0.3s ease-out;
+    }
+
+    .progress-amount-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: #6b7280;
+      margin-top: 3px;
+    }
+
+    .gift-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+      border-top: 1px dashed #e5e7eb;
+      padding-top: 8px;
+    }
+
+    .amount-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .amount-input {
+      flex: 1;
+      min-width: 120px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .amount-input:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.4);
+    }
+
+    .gift-btn {
+      border-radius: 999px;
+      border: none;
+      padding: 8px 15px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      background: #6366f1;
+      color: white;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.06s ease, box-shadow 0.06s ease;
+      box-shadow: 0 3px 12px rgba(99, 102, 241, 0.35);
+      white-space: nowrap;
+    }
+
+    .gift-btn.secondary {
+      background: #e5e7eb;
+      color: #111827;
+      box-shadow: none;
+    }
+
+    .gift-btn:disabled,
+    .amount-input:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .gift-btn:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+
+    .hint-text {
+      font-size: 0.78rem;
+      color: #6b7280;
+    }
+
+    .message {
+      font-size: 0.82rem;
+      margin-top: 2px;
+      color: #374151;
+    }
+
+    .message strong {
+      color: #111827;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: white;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease-out, transform 0.2s ease-out;
+      z-index: 70;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-4px);
+    }
+
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 20px 12px 40px;
+      }
+
+      .alias-box {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease-out;
+    }
+
+    .modal-backdrop.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 18px;
+      padding: 20px 20px 16px;
+      max-width: 380px;
+      width: 90%;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.35);
+      position: relative;
+    }
+
+    .modal-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .modal-body {
+      font-size: 0.9rem;
+      color: #374151;
+      margin-bottom: 12px;
+    }
+
+    .modal-body strong {
+      color: #111827;
+    }
+
+    .modal-alias {
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+    }
+
+    .modal-alias-code {
+      display: inline-block;
+      background: #eef2ff;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-family: ui-monospace, Menlo, Monaco, Consolas, "Courier New", monospace;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 6px;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      border: none;
+      background: transparent;
+      font-size: 1.1rem;
+      cursor: pointer;
+      color: #9ca3af;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="tag">Lista de regalos</div>
+      <h1>Fede &amp; Delfi</h1>
+      <p class="subtitle">
+        En vez de regalos físicos, nos ayudás con aportes para nuestra casa nueva y la luna de miel en Disney Orlando. 💜
+      </p>
+      <p class="date">Casamiento · Fecha a definir</p>
+
+      <div class="alias-box">
+        <span class="alias-label">Alias para transferir:</span>
+        <span class="alias-value" id="alias-text">fedelfi123</span>
+        <button class="copy-btn" id="copy-alias">Copiar alias</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="gifts">
+        <div class="gifts-grid" id="gifts-grid">
+          <!-- Las tarjetas se crean con JS -->
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Muchas gracias por acompañarnos en este momento tan especial. ✨
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Modal para confirmar aporte -->
+  <div class="modal-backdrop" id="confirm-modal">
+    <div class="modal-content">
+      <button class="modal-close" id="modal-close">&times;</button>
+      <h2 class="modal-title">¡Perfecto! 💜</h2>
+      <p class="modal-body">
+        Vas a aportar <strong id="modal-amount"></strong> para <strong id="modal-gift-name"></strong>.
+      </p>
+      <p class="modal-alias">
+        Transferí ese monto al alias<br />
+        <span class="modal-alias-code">fedelfi123</span><br />
+        y luego hacé clic en <strong>"Ya transferí"</strong>.
+      </p>
+      <div class="modal-actions">
+        <button class="gift-btn secondary" id="modal-copy-alias">Copiar alias</button>
+        <button class="gift-btn" id="modal-confirm">Ya transferí</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 👉 LISTA DE 100 REGALOS
+    // Podés editar nombre, precio, descripción e imagen a gusto.
+    const gifts = [
+      // HOGAR
+      {
+        id: "sofa",
+        name: "Sillón del living",
+        price: 1500000,
+        description: "El sillón donde vamos a maratonear series y mates.",
+        messageBase: "Gracias por ayudarnos a comprar el sillón ❤️",
+        image: "https://picsum.photos/seed/sofa/600/400",
+        imageAlt: "Sillón en un living"
+      },
+      {
+        id: "tv",
+        name: "Tele nueva",
+        price: 1200000,
+        description: "Nuestra primera tele grande para el living.",
+        messageBase: "Gracias por sumar a nuestra tele nueva 📺",
+        image: "https://picsum.photos/seed/tv/600/400",
+        imageAlt: "Televisión en un living"
+      },
+      {
+        id: "cama",
+        name: "Cama matrimonial",
+        price: 1000000,
+        description: "La cama donde vamos a descansar después de cada día.",
+        messageBase: "Gracias por ayudarnos con la cama 🛏️",
+        image: "https://picsum.photos/seed/cama/600/400",
+        imageAlt: "Dormitorio con cama matrimonial"
+      },
+      {
+        id: "heladera",
+        name: "Heladera",
+        price: 1200000,
+        description: "Para que nunca falte algo rico en casa.",
+        messageBase: "Gracias por ayudarnos con la heladera 🧊",
+        image: "https://picsum.photos/seed/heladera/600/400",
+        imageAlt: "Cocina con heladera"
+      },
+      {
+        id: "lavavajillas",
+        name: "Lavavajillas",
+        price: 900000,
+        description: "Para lavar platos más rápido y disfrutar más.",
+        messageBase: "Gracias por este lavavajillas salvador 🍽️",
+        image: "https://picsum.photos/seed/lavavajillas/600/400",
+        imageAlt: "Lavavajillas en cocina"
+      },
+      {
+        id: "mesa-comedor",
+        name: "Mesa del comedor",
+        price: 800000,
+        description: "Para recibir a la familia y amigos en casa.",
+        messageBase: "Gracias por ayudarnos con la mesa del comedor 🍽️",
+        image: "https://picsum.photos/seed/mesa/600/400",
+        imageAlt: "Mesa de comedor"
+      },
+      {
+        id: "sillas-comedor-4",
+        name: "Sillas del comedor (4)",
+        price: 600000,
+        description: "Para compartir almuerzos y cenas con invitados.",
+        messageBase: "Gracias por acompañarnos en la mesa 🪑",
+        image: "https://picsum.photos/seed/sillas1/600/400",
+        imageAlt: "Sillas alrededor de una mesa"
+      },
+      {
+        id: "sillas-comedor-2",
+        name: "Sillas del comedor extra (2)",
+        price: 300000,
+        description: "Unas sillas más para cuando la mesa se llene.",
+        messageBase: "Gracias por sumar lugar en la mesa 🤍",
+        image: "https://picsum.photos/seed/sillas2/600/400",
+        imageAlt: "Sillas modernas"
+      },
+      {
+        id: "escritorio",
+        name: "Escritorio",
+        price: 400000,
+        description: "Para trabajar y crear desde casa.",
+        messageBase: "Gracias por ayudarnos con el escritorio ✏️",
+        image: "https://picsum.photos/seed/escritorio/600/400",
+        imageAlt: "Escritorio con computadora"
+      },
+      {
+        id: "silla-ergonomica",
+        name: "Silla ergonómica",
+        price: 250000,
+        description: "Para bancarse las horas frente a la compu.",
+        messageBase: "Gracias por cuidar nuestra espalda 💺",
+        image: "https://picsum.photos/seed/silla-oficina/600/400",
+        imageAlt: "Silla de oficina"
+      },
+      {
+        id: "alfombra",
+        name: "Alfombra del living",
+        price: 180000,
+        description: "Para hacer el living más calentito y lindo.",
+        messageBase: "Gracias por ayudarnos con la alfombra 🧶",
+        image: "https://picsum.photos/seed/alfombra/600/400",
+        imageAlt: "Alfombra en un living"
+      },
+      {
+        id: "lamparas-pie",
+        name: "Lámparas de pie",
+        price: 120000,
+        description: "Luz cálida para las noches tranquilonas.",
+        messageBase: "Gracias por iluminar nuestro hogar 💡",
+        image: "https://picsum.photos/seed/lampara/600/400",
+        imageAlt: "Lámpara de pie en un living"
+      },
+      {
+        id: "cortinas-living",
+        name: "Cortinas del living",
+        price: 150000,
+        description: "Para darle privacidad y estilo al living.",
+        messageBase: "Gracias por ayudarnos con las cortinas 🪟",
+        image: "https://picsum.photos/seed/cortinas/600/400",
+        imageAlt: "Ventanas con cortinas"
+      },
+      {
+        id: "toallas",
+        name: "Juego de toallas",
+        price: 80000,
+        description: "Toallas nuevas para el baño.",
+        messageBase: "Gracias por abrigarnos al salir de la ducha 🛁",
+        image: "https://picsum.photos/seed/toallas/600/400",
+        imageAlt: "Toallas dobladas"
+      },
+      {
+        id: "sabanas",
+        name: "Juego de sábanas",
+        price: 100000,
+        description: "Sábanas lindas para dormir mejor.",
+        messageBase: "Gracias por ayudarnos con las sábanas 💤",
+        image: "https://picsum.photos/seed/sabanas/600/400",
+        imageAlt: "Cama con sábanas blancas"
+      },
+      {
+        id: "vajilla",
+        name: "Vajilla completa",
+        price: 200000,
+        description: "Platos, bowls y más para cada comida.",
+        messageBase: "Gracias por ayudarnos con la vajilla 🍽️",
+        image: "https://picsum.photos/seed/vajilla/600/400",
+        imageAlt: "Platos y vajilla"
+      },
+      {
+        id: "copas",
+        name: "Copas para brindar",
+        price: 100000,
+        description: "Para brindar por muchos momentos juntos.",
+        messageBase: "Gracias por estas copas para celebrar 🥂",
+        image: "https://picsum.photos/seed/copas/600/400",
+        imageAlt: "Copas de vino"
+      },
+      {
+        id: "tostadora",
+        name: "Tostadora",
+        price: 80000,
+        description: "Para los desayunos con tostadas crocantes.",
+        messageBase: "Gracias por ayudarnos con la tostadora 🍞",
+        image: "https://picsum.photos/seed/tostadora/600/400",
+        imageAlt: "Tostadora en la cocina"
+      },
+      {
+        id: "pava-electrica",
+        name: "Pava eléctrica",
+        price: 80000,
+        description: "Indispensable para el mate de cada día.",
+        messageBase: "Gracias por sumarte a nuestros mates ☕",
+        image: "https://picsum.photos/seed/pava/600/400",
+        imageAlt: "Pava eléctrica"
+      },
+      {
+        id: "microondas",
+        name: "Microondas",
+        price: 200000,
+        description: "Para salvarnos más de una comida.",
+        messageBase: "Gracias por este microondas salvador 🍲",
+        image: "https://picsum.photos/seed/microondas/600/400",
+        imageAlt: "Microondas en cocina"
+      },
+      {
+        id: "bateria-cocina",
+        name: "Batería de cocina",
+        price: 220000,
+        description: "Ollas y sartenes para animarnos a cocinar.",
+        messageBase: "Gracias por ayudarnos con la cocina 👩‍🍳",
+        image: "https://picsum.photos/seed/ollas/600/400",
+        imageAlt: "Ollas y sartenes"
+      },
+      {
+        id: "ollas",
+        name: "Juego de ollas extra",
+        price: 180000,
+        description: "Para cuando se llena la mesa.",
+        messageBase: "Gracias por este refuerzo en la cocina 🍝",
+        image: "https://picsum.photos/seed/ollas2/600/400",
+        imageAlt: "Ollas de cocina"
+      },
+      {
+        id: "cubiertos",
+        name: "Juego de cubiertos",
+        price: 150000,
+        description: "Para que nunca falte un tenedor.",
+        messageBase: "Gracias por ayudarnos con los cubiertos 🍴",
+        image: "https://picsum.photos/seed/cubiertos/600/400",
+        imageAlt: "Cubiertos sobre la mesa"
+      },
+      {
+        id: "organizadores-cocina",
+        name: "Organizadores de cocina",
+        price: 100000,
+        description: "Para tener la cocina ordenada (o intentarlo).",
+        messageBase: "Gracias por ayudarnos a organizar la cocina 🧺",
+        image: "https://picsum.photos/seed/organizador/600/400",
+        imageAlt: "Cajones organizados"
+      },
+      {
+        id: "decoracion-living",
+        name: "Decoración del living",
+        price: 150000,
+        description: "Almohadones, velas y detalles lindos.",
+        messageBase: "Gracias por hacer nuestro living más lindo 🕯️",
+        image: "https://picsum.photos/seed/deco-living/600/400",
+        imageAlt: "Decoración en living"
+      },
+      {
+        id: "cuadro-living",
+        name: "Cuadro para el living",
+        price: 120000,
+        description: "Para darle personalidad a la pared.",
+        messageBase: "Gracias por ayudar con el cuadro 🎨",
+        image: "https://picsum.photos/seed/cuadro/600/400",
+        imageAlt: "Cuadro colgado en la pared"
+      },
+      {
+        id: "espejo-grande",
+        name: "Espejo grande",
+        price: 160000,
+        description: "Para ver el look antes de salir.",
+        messageBase: "Gracias por este espejo imprescindible 🪞",
+        image: "https://picsum.photos/seed/espejo/600/400",
+        imageAlt: "Espejo de cuerpo entero"
+      },
+      {
+        id: "biblioteca",
+        name: "Biblioteca",
+        price: 260000,
+        description: "Para los libros, fotos y recuerdos.",
+        messageBase: "Gracias por ayudarnos con la biblioteca 📚",
+        image: "https://picsum.photos/seed/biblioteca/600/400",
+        imageAlt: "Biblioteca con libros"
+      },
+      {
+        id: "mueble-tv",
+        name: "Mueble para la tele",
+        price: 220000,
+        description: "Para apoyar la tele y esconder cables.",
+        messageBase: "Gracias por el mueble de la tele 📺",
+        image: "https://picsum.photos/seed/muebletv/600/400",
+        imageAlt: "Mueble de TV"
+      },
+      {
+        id: "balcon-set",
+        name: "Set para el balcón",
+        price: 200000,
+        description: "Mesita y sillas para matear al aire libre.",
+        messageBase: "Gracias por ayudarnos con el balcón 🌿",
+        image: "https://picsum.photos/seed/balcon/600/400",
+        imageAlt: "Juego de balcón"
+      },
+      {
+        id: "lavarropas",
+        name: "Lavarropas",
+        price: 900000,
+        description: "Para sobrevivir a la ropa de todos los días.",
+        messageBase: "Gracias por este lavarropas fundamental 🧺",
+        image: "https://picsum.photos/seed/lavarropas/600/400",
+        imageAlt: "Lavarropas"
+      },
+      {
+        id: "secarropas",
+        name: "Secarropas",
+        price: 700000,
+        description: "Para los días de lluvia eternos.",
+        messageBase: "Gracias por ayudarnos con el secarropas ☔",
+        image: "https://picsum.photos/seed/secarropas/600/400",
+        imageAlt: "Secarropas"
+      },
+      {
+        id: "plantas",
+        name: "Set de plantas para el hogar",
+        price: 90000,
+        description: "Para darle vida verde a la casa.",
+        messageBase: "Gracias por sumar plantitas a nuestro hogar 🌱",
+        image: "https://picsum.photos/seed/plantas/600/400",
+        imageAlt: "Plantas de interior"
+      },
+      {
+        id: "kit-limpieza",
+        name: "Kit de limpieza",
+        price: 70000,
+        description: "Todo lo necesario para mantener la casa limpia.",
+        messageBase: "Gracias por ayudar con la limpieza 🧽",
+        image: "https://picsum.photos/seed/limpieza/600/400",
+        imageAlt: "Productos de limpieza"
+      },
+      {
+        id: "robot-aspiradora",
+        name: "Robot aspiradora",
+        price: 500000,
+        description: "Un ayudante más en casa.",
+        messageBase: "Gracias por este robot que nos va a salvar 🧹",
+        image: "https://picsum.photos/seed/robot/600/400",
+        imageAlt: "Robot aspiradora"
+      },
+      {
+        id: "almohadas",
+        name: "Set de almohadas",
+        price: 90000,
+        description: "Para dormir más cómodos.",
+        messageBase: "Gracias por ayudarnos con las almohadas 🛏️",
+        image: "https://picsum.photos/seed/almohadas/600/400",
+        imageAlt: "Almohadas en la cama"
+      },
+      {
+        id: "acolchado",
+        name: "Acolchado",
+        price: 120000,
+        description: "Para abrigarnos en invierno.",
+        messageBase: "Gracias por este acolchado calentito ❄️",
+        image: "https://picsum.photos/seed/acolchado/600/400",
+        imageAlt: "Acolchado sobre la cama"
+      },
+      {
+        id: "juego-bano",
+        name: "Juego de baño",
+        price: 70000,
+        description: "Alfombra, porta-toalla y detalles.",
+        messageBase: "Gracias por sumar al baño 🛁",
+        image: "https://picsum.photos/seed/bano/600/400",
+        imageAlt: "Baño decorado"
+      },
+      {
+        id: "percheros",
+        name: "Percheros",
+        price: 60000,
+        description: "Para dejar abrigos y carteras.",
+        messageBase: "Gracias por ayudarnos con los percheros 🧥",
+        image: "https://picsum.photos/seed/perchero/600/400",
+        imageAlt: "Perchero con abrigos"
+      },
+      {
+        id: "bandeja-desayuno",
+        name: "Bandeja para desayuno",
+        price: 50000,
+        description: "Para desayunos en la cama.",
+        messageBase: "Gracias por ayudarnos con la bandeja 🥐",
+        image: "https://picsum.photos/seed/bandeja/600/400",
+        imageAlt: "Bandeja de desayuno"
+      },
+
+      // LUNA DE MIEL / DISNEY
+      {
+        id: "aporte-hogar-1",
+        name: "Aporte general para el hogar",
+        price: 100000,
+        description: "Aporte libre para lo que falte en casa.",
+        messageBase: "Gracias por ayudarnos a armar nuestro hogar 🏡",
+        image: "https://picsum.photos/seed/aporte-hogar1/600/400",
+        imageAlt: "Casa acogedora"
+      },
+      {
+        id: "aporte-hogar-2",
+        name: "Aporte extra para el hogar",
+        price: 100000,
+        description: "Otra ayudita para completar detalles de la casa.",
+        messageBase: "Gracias por este aporte para el hogar 🤍",
+        image: "https://picsum.photos/seed/aporte-hogar2/600/400",
+        imageAlt: "Detalles de decoración"
+      },
+      {
+        id: "aporte-general",
+        name: "Aporte libre para lo que falte",
+        price: 100000,
+        description: "Para completar cualquier otro gasto del casamiento.",
+        messageBase: "Gracias por estar presente en este momento ✨",
+        image: "https://picsum.photos/seed/aporte-general/600/400",
+        imageAlt: "Pareja celebrando"
+      },
+      {
+        id: "vuelos-orlando",
+        name: "Vuelos a Orlando",
+        price: 2000000,
+        description: "El gran viaje a Disney Orlando.",
+        messageBase: "Gracias por ayudarnos a llegar a Disney ✈️",
+        image: "https://picsum.photos/seed/vuelos/600/400",
+        imageAlt: "Avión despegando"
+      },
+      {
+        id: "noche-disney-1",
+        name: "Noche de hotel en Disney",
+        price: 800000,
+        description: "Una noche más dentro de la magia.",
+        messageBase: "Gracias por regalarnos una noche en Disney 🏰",
+        image: "https://picsum.photos/seed/hotel-disney/600/400",
+        imageAlt: "Hotel temático"
+      },
+      {
+        id: "noche-disney-2",
+        name: "Otra noche de hotel en Disney",
+        price: 800000,
+        description: "Para alargar un poquito más la magia.",
+        messageBase: "Gracias por otra noche en el paraíso 🏰",
+        image: "https://picsum.photos/seed/hotel-disney-2/600/400",
+        imageAlt: "Hotel iluminado de noche"
+      },
+      {
+        id: "magic-kingdom",
+        name: "Entradas a Magic Kingdom",
+        price: 700000,
+        description: "El clásico castillo y fuegos artificiales.",
+        messageBase: "Gracias por ayudarnos a conocer Magic Kingdom 🎆",
+        image: "https://picsum.photos/seed/magickingdom/600/400",
+        imageAlt: "Castillo con fuegos artificiales"
+      },
+      {
+        id: "epcot",
+        name: "Entradas a EPCOT",
+        price: 700000,
+        description: "Para viajar por el mundo en un solo día.",
+        messageBase: "Gracias por llevarnos a EPCOT 🌎",
+        image: "https://picsum.photos/seed/epcot/600/400",
+        imageAlt: "Esfera de EPCOT"
+      },
+      {
+        id: "hollywood-studios",
+        name: "Entradas a Hollywood Studios",
+        price: 700000,
+        description: "Star Wars, Toy Story y mucha nostalgia.",
+        messageBase: "Gracias por esta aventura en Hollywood Studios 🎬",
+        image: "https://picsum.photos/seed/hollywood/600/400",
+        imageAlt: "Parque temático de cine"
+      },
+      {
+        id: "animal-kingdom",
+        name: "Entradas a Animal Kingdom",
+        price: 700000,
+        description: "Animales, naturaleza y Pandora.",
+        messageBase: "Gracias por llevarnos a Animal Kingdom 🦒",
+        image: "https://picsum.photos/seed/animalkingdom/600/400",
+        imageAlt: "Árbol de la vida"
+      },
+      {
+        id: "universal-studios",
+        name: "Día en Universal Studios",
+        price: 750000,
+        description: "Harry Potter, Minions y más atracciones.",
+        messageBase: "Gracias por este día en Universal 🎢",
+        image: "https://picsum.photos/seed/universal/600/400",
+        imageAlt: "Parque Universal Studios"
+      },
+      {
+        id: "islands-adventure",
+        name: "Día en Islands of Adventure",
+        price: 750000,
+        description: "Montañas rusas y adrenalina.",
+        messageBase: "Gracias por ayudarnos con este parque 🎡",
+        image: "https://picsum.photos/seed/islands/600/400",
+        imageAlt: "Montaña rusa"
+      },
+      {
+        id: "volcano-bay",
+        name: "Día en Volcano Bay",
+        price: 600000,
+        description: "Parque de agua para relajarnos.",
+        messageBase: "Gracias por este día de agua y sol 🌊",
+        image: "https://picsum.photos/seed/volcano/600/400",
+        imageAlt: "Parque acuático"
+      },
+      {
+        id: "upgrade-habitacion",
+        name: "Upgrade de habitación",
+        price: 300000,
+        description: "Una habitación más linda con mejor vista.",
+        messageBase: "Gracias por este upgrade de lujo 🛎️",
+        image: "https://picsum.photos/seed/upgrade/600/400",
+        imageAlt: "Habitación de hotel"
+      },
+      {
+        id: "comidas-disney",
+        name: "Comidas en Disney",
+        price: 300000,
+        description: "Almuerzos y cenas dentro de los parques.",
+        messageBase: "Gracias por invitarnos a comer en Disney 🍔",
+        image: "https://picsum.photos/seed/comida-disney/600/400",
+        imageAlt: "Comida en parque temático"
+      },
+      {
+        id: "comidas-universal",
+        name: "Comidas en Universal",
+        price: 250000,
+        description: "Para recargar energías entre montañas rusas.",
+        messageBase: "Gracias por estas comidas en Universal 🍕",
+        image: "https://picsum.photos/seed/comida-universal/600/400",
+        imageAlt: "Comida rápida"
+      },
+      {
+        id: "desayunos-magicos",
+        name: "Desayunos mágicos",
+        price: 200000,
+        description: "Desayunos especiales para empezar el día.",
+        messageBase: "Gracias por estos desayunos mágicos 🥞",
+        image: "https://picsum.photos/seed/desayuno/600/400",
+        imageAlt: "Desayuno servido"
+      },
+      {
+        id: "personajes",
+        name: "Experiencia con personajes",
+        price: 250000,
+        description: "Para sacarnos fotos con nuestros personajes favoritos.",
+        messageBase: "Gracias por esta experiencia con personajes 📸",
+        image: "https://picsum.photos/seed/personajes/600/400",
+        imageAlt: "Personajes de parque"
+      },
+      {
+        id: "photopass",
+        name: "PhotoPass y fotos del viaje",
+        price: 150000,
+        description: "Todas las fotos oficiales del viaje.",
+        messageBase: "Gracias por ayudarnos a guardar estos recuerdos 📷",
+        image: "https://picsum.photos/seed/photopass/600/400",
+        imageAlt: "Fotógrafo tomando foto"
+      },
+      {
+        id: "transporte-aeropuerto",
+        name: "Transporte aeropuerto-hotel",
+        price: 200000,
+        description: "Ida y vuelta cómodos al hotel.",
+        messageBase: "Gracias por este traslado cómodo 🚗",
+        image: "https://picsum.photos/seed/transporte/600/400",
+        imageAlt: "Auto frente a aeropuerto"
+      },
+      {
+        id: "transporte-interno",
+        name: "Transporte dentro de la ciudad",
+        price: 150000,
+        description: "Uber, trenes y buses para movernos por Orlando.",
+        messageBase: "Gracias por ayudarnos a movernos por la ciudad 🚙",
+        image: "https://picsum.photos/seed/transporte2/600/400",
+        imageAlt: "Tráfico en ciudad"
+      },
+      {
+        id: "disney-springs-compras",
+        name: "Compras en Disney Springs",
+        price: 250000,
+        description: "Unas compritas de recuerdo.",
+        messageBase: "Gracias por este presupuesto de compras 🛍️",
+        image: "https://picsum.photos/seed/disneysprings/600/400",
+        imageAlt: "Zona comercial peatonal"
+      },
+      {
+        id: "souvenirs-familia",
+        name: "Souvenirs para la familia",
+        price: 200000,
+        description: "Regalitos para llevarles a todos.",
+        messageBase: "Gracias por ayudarnos con los souvenirs 🎁",
+        image: "https://picsum.photos/seed/souvenirs/600/400",
+        imageAlt: "Souvenirs en una vidriera"
+      },
+      {
+        id: "ropa-tematica",
+        name: "Ropa temática Disney",
+        price: 180000,
+        description: "Remeras y buzos temáticos para el viaje.",
+        messageBase: "Gracias por esta ropa temática 👕",
+        image: "https://picsum.photos/seed/ropa-disney/600/400",
+        imageAlt: "Perchero con ropa"
+      },
+      {
+        id: "orejitas-mickey",
+        name: "Orejitas de Mickey y Minnie",
+        price: 100000,
+        description: "Porque sin orejitas no hay Disney.",
+        messageBase: "Gracias por estas orejitas icónicas 🎀",
+        image: "https://picsum.photos/seed/orejitas/600/400",
+        imageAlt: "Vincha de orejas"
+      },
+      {
+        id: "snacks-dulces",
+        name: "Snacks dulces en los parques",
+        price: 80000,
+        description: "Heladitos, churros y cosas ricas.",
+        messageBase: "Gracias por estos snacks dulces 🍦",
+        image: "https://picsum.photos/seed/snacks-dulces/600/400",
+        imageAlt: "Snacks dulces"
+      },
+      {
+        id: "snacks-salados",
+        name: "Snacks salados en los parques",
+        price: 80000,
+        description: "Algo salado para equilibrar.",
+        messageBase: "Gracias por estos snacks salados 🍿",
+        image: "https://picsum.photos/seed/snacks-salados/600/400",
+        imageAlt: "Snacks salados"
+      },
+      {
+        id: "helados-parques",
+        name: "Helados en los parques",
+        price: 60000,
+        description: "Para refrescarnos en pleno sol.",
+        messageBase: "Gracias por estos helados refrescantes 🍨",
+        image: "https://picsum.photos/seed/helados/600/400",
+        imageAlt: "Helado en la mano"
+      },
+      {
+        id: "ponchos-lluvia",
+        name: "Ponchos de lluvia",
+        price: 50000,
+        description: "Para sobrevivir a las lluvias de Florida.",
+        messageBase: "Gracias por mantenernos secos ☔",
+        image: "https://picsum.photos/seed/ponchos/600/400",
+        imageAlt: "Personas con piloto"
+      },
+      {
+        id: "power-bank",
+        name: "Power bank para el viaje",
+        price: 90000,
+        description: "Para que el celu no se quede sin batería.",
+        messageBase: "Gracias por esta batería extra 🔋",
+        image: "https://picsum.photos/seed/powerbank/600/400",
+        imageAlt: "Power bank con celular"
+      },
+      {
+        id: "mochila-parques",
+        name: "Mochila para los parques",
+        price: 120000,
+        description: "Para llevar todo lo necesario.",
+        messageBase: "Gracias por esta mochila compañera 🎒",
+        image: "https://picsum.photos/seed/mochila/600/400",
+        imageAlt: "Mochila sobre banco"
+      },
+      {
+        id: "rinonera",
+        name: "Riñonera para el viaje",
+        price: 70000,
+        description: "Segura y práctica para los parques.",
+        messageBase: "Gracias por ayudarnos con la riñonera 🎟️",
+        image: "https://picsum.photos/seed/rinonera/600/400",
+        imageAlt: "Riñonera sobre mesa"
+      },
+      {
+        id: "botella-termica",
+        name: "Botella térmica",
+        price: 80000,
+        description: "Para hidratarnos todo el día.",
+        messageBase: "Gracias por ayudarnos con la botella térmica 🧴",
+        image: "https://picsum.photos/seed/botella/600/400",
+        imageAlt: "Botella reutilizable"
+      },
+      {
+        id: "cena-romantica-hotel",
+        name: "Cena romántica en el hotel",
+        price: 350000,
+        description: "Una cena especial dentro del hotel Disney.",
+        messageBase: "Gracias por esta cena romántica ✨",
+        image: "https://picsum.photos/seed/cena-hotel/600/400",
+        imageAlt: "Cena a la luz de las velas"
+      },
+      {
+        id: "cena-disney-springs",
+        name: "Cena en Disney Springs",
+        price: 300000,
+        description: "Para disfrutar de la noche en Disney Springs.",
+        messageBase: "Gracias por esta cena en Disney Springs 🍷",
+        image: "https://picsum.photos/seed/cena-springs/600/400",
+        imageAlt: "Restaurante iluminado"
+      },
+      {
+        id: "desayuno-habitacion",
+        name: "Desayuno en la habitación",
+        price: 150000,
+        description: "Un desayuno de hotel sin salir de la cama.",
+        messageBase: "Gracias por este desayuno soñado 🥐",
+        image: "https://picsum.photos/seed/desayuno-habitacion/600/400",
+        imageAlt: "Desayuno en cama"
+      },
+      {
+        id: "noche-extra-orlando",
+        name: "Noche extra en Orlando",
+        price: 900000,
+        description: "Para estirar un poco más el viaje.",
+        messageBase: "Gracias por regalarnos una noche extra 🌙",
+        image: "https://picsum.photos/seed/orlando-night/600/400",
+        imageAlt: "Ciudad de noche"
+      },
+      {
+        id: "compras-outlets",
+        name: "Día de compras en outlets",
+        price: 300000,
+        description: "Para darnos algunos gustos.",
+        messageBase: "Gracias por este día de compras 🛒",
+        image: "https://picsum.photos/seed/outlets/600/400",
+        imageAlt: "Centro comercial"
+      },
+      {
+        id: "uber-varios",
+        name: "Uber y traslados varios",
+        price: 150000,
+        description: "Para ir y venir sin preocupaciones.",
+        messageBase: "Gracias por ayudarnos con los traslados 🚕",
+        image: "https://picsum.photos/seed/uber/600/400",
+        imageAlt: "Auto en la ciudad"
+      },
+      {
+        id: "seguro-viaje",
+        name: "Seguro de viaje",
+        price: 300000,
+        description: "Para viajar tranquilos.",
+        messageBase: "Gracias por ayudarnos con el seguro de viaje 🧳",
+        image: "https://picsum.photos/seed/seguro/600/400",
+        imageAlt: "Pasaporte y pasajes"
+      },
+      {
+        id: "tour-especial",
+        name: "Tour especial en Orlando",
+        price: 400000,
+        description: "Alguna experiencia guiada durante el viaje.",
+        messageBase: "Gracias por este tour especial 🌟",
+        image: "https://picsum.photos/seed/tour/600/400",
+        imageAlt: "Guía con grupo de turistas"
+      },
+      {
+        id: "spa-dos",
+        name: "Día de spa para dos",
+        price: 350000,
+        description: "Para descansar después de caminar tanto.",
+        messageBase: "Gracias por este día de spa 💆‍♀️💆‍♂️",
+        image: "https://picsum.photos/seed/spa/600/400",
+        imageAlt: "Spa con velas"
+      },
+      {
+        id: "fotos-profesionales",
+        name: "Fotos profesionales en el viaje",
+        price: 250000,
+        description: "Unas fotos lindas para recordar el viaje.",
+        messageBase: "Gracias por ayudarnos con estas fotos 📸",
+        image: "https://picsum.photos/seed/fotografo/600/400",
+        imageAlt: "Fotógrafo con cámara"
+      },
+      {
+        id: "upgrade-vuelo",
+        name: "Upgrade de asientos del vuelo",
+        price: 400000,
+        description: "Un poco más de espacio para el viaje.",
+        messageBase: "Gracias por este upgrade en el avión ✈️",
+        image: "https://picsum.photos/seed/asientos/600/400",
+        imageAlt: "Asientos de avión"
+      },
+      {
+        id: "equipaje-extra",
+        name: "Equipaje extra",
+        price: 180000,
+        description: "Por si volvemos con alguna valija de más.",
+        messageBase: "Gracias por ayudarnos con el equipaje extra 🧳",
+        image: "https://picsum.photos/seed/valijas/600/400",
+        imageAlt: "Valijas en un aeropuerto"
+      },
+      {
+        id: "sim-viaje",
+        name: "Tarjetas SIM / eSIM",
+        price: 100000,
+        description: "Para tener internet todo el viaje.",
+        messageBase: "Gracias por mantenernos conectados 📱",
+        image: "https://picsum.photos/seed/sim/600/400",
+        imageAlt: "Celular en la mano"
+      },
+      {
+        id: "apps-servicios",
+        name: "Apps y servicios del viaje",
+        price: 80000,
+        description: "Apps, mapas y servicios para organizarnos.",
+        messageBase: "Gracias por ayudarnos con estos extras 📲",
+        image: "https://picsum.photos/seed/apps/600/400",
+        imageAlt: "Celular con apps"
+      },
+      {
+        id: "starbucks",
+        name: "Cafecitos de Starbucks",
+        price: 120000,
+        description: "Un cafecito en cada día de parque.",
+        messageBase: "Gracias por estos cafés energizantes ☕",
+        image: "https://picsum.photos/seed/cafe/600/400",
+        imageAlt: "Vaso de café para llevar"
+      },
+      {
+        id: "cupcakes",
+        name: "Cupcakes de celebración",
+        price: 60000,
+        description: "Unos cupcakes para festejar nuestro casamiento.",
+        messageBase: "Gracias por estos cupcakes dulces 🧁",
+        image: "https://picsum.photos/seed/cupcakes/600/400",
+        imageAlt: "Cupcakes"
+      },
+      {
+        id: "juegos-hotel",
+        name: "Juegos y arcades en los hoteles",
+        price: 90000,
+        description: "Para divertirnos a la noche.",
+        messageBase: "Gracias por estos momentos de juego 🎮",
+        image: "https://picsum.photos/seed/arcade/600/400",
+        imageAlt: "Arcade con juegos"
+      },
+      {
+        id: "mini-golf",
+        name: "Mini golf en Disney",
+        price: 70000,
+        description: "Un mini golf para despejar.",
+        messageBase: "Gracias por esta actividad distinta ⛳",
+        image: "https://picsum.photos/seed/golf/600/400",
+        imageAlt: "Persona jugando al mini golf"
+      },
+      {
+        id: "mini-experiencias",
+        name: "Mini experiencias sorpresa",
+        price: 50000,
+        description: "Pequeños momentos especiales durante el viaje.",
+        messageBase: "Gracias por estos detalles sorpresa 🎉",
+        image: "https://picsum.photos/seed/sorpresa/600/400",
+        imageAlt: "Confeti en el aire"
+      },
+      {
+        id: "snacks-avion",
+        name: "Snacks para el avión",
+        price: 50000,
+        description: "Para que el vuelo se haga más corto.",
+        messageBase: "Gracias por estos snacks de viaje ✈️",
+        image: "https://picsum.photos/seed/snacks-avion/600/400",
+        imageAlt: "Snacks sobre una bandeja"
+      },
+      {
+        id: "noche-miami",
+        name: "Noche de hotel en escala (Miami u otra ciudad)",
+        price: 600000,
+        description: "Por si tenemos una escala larga.",
+        messageBase: "Gracias por esta noche de descanso en escala 🏨",
+        image: "https://picsum.photos/seed/miami/600/400",
+        imageAlt: "Hotel en ciudad costera"
+      },
+      {
+        id: "dia-descanso-hotel",
+        name: "Día de descanso en el hotel",
+        price: 150000,
+        description: "Un día sin parques para recargar pilas.",
+        messageBase: "Gracias por este día de descanso 😴",
+        image: "https://picsum.photos/seed/descanso/600/400",
+        imageAlt: "Pareja descansando en hotel"
+      },
+      {
+        id: "excursion-extra",
+        name: "Excursión fuera de los parques",
+        price: 400000,
+        description: "Alguna actividad distinta cerca de Orlando.",
+        messageBase: "Gracias por esta excursión extra 🌴",
+        image: "https://picsum.photos/seed/excursion/600/400",
+        imageAlt: "Excursión al aire libre"
+      },
+      {
+        id: "taxi-regreso",
+        name: "Taxi de regreso al aeropuerto",
+        price: 150000,
+        description: "Para volver al aeropuerto sin complicaciones.",
+        messageBase: "Gracias por este último traslado 🚕",
+        image: "https://picsum.photos/seed/taxi/600/400",
+        imageAlt: "Taxi amarillo"
+      },
+      {
+        id: "album-fotos",
+        name: "Álbum de fotos del viaje",
+        price: 120000,
+        description: "Un álbum impreso para ver una y mil veces.",
+        messageBase: "Gracias por ayudarnos con el álbum 📘",
+        image: "https://picsum.photos/seed/album/600/400",
+        imageAlt: "Álbum de fotos"
+      },
+      {
+        id: "revelado-cuadros",
+        name: "Revelado de fotos y cuadros",
+        price: 150000,
+        description: "Cuadros del viaje para la casa nueva.",
+        messageBase: "Gracias por ayudarnos a colgar estos recuerdos 🖼️",
+        image: "https://picsum.photos/seed/cuadros/600/400",
+        imageAlt: "Cuadros en la pared"
+      }
+    ];
+
+    // Estado de aportes (por navegador)
+    function loadContributions() {
+      // Inicializamos todos en 0
+      const base = {};
+      gifts.forEach(g => (base[g.id] = 0));
+      try {
+        const stored = localStorage.getItem("fedelfi_gifts");
+        if (!stored) return base;
+        const parsed = JSON.parse(stored);
+        return { ...base, ...parsed };
+      } catch (e) {
+        console.warn("No se pudo leer localStorage", e);
+        return base;
+      }
+    }
+
+    const contributions = loadContributions();
+
+    function saveContributions() {
+      try {
+        localStorage.setItem("fedelfi_gifts", JSON.stringify(contributions));
+      } catch (e) {
+        console.warn("No se pudo guardar en localStorage", e);
+      }
+    }
+
+    function formatARS(value) {
+      try {
+        return new Intl.NumberFormat("es-AR", {
+          style: "currency",
+          currency: "ARS",
+          maximumFractionDigits: 0
+        }).format(value);
+      } catch {
+        return "$" + value.toLocaleString("es-AR");
+      }
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById("toast");
+      toast.textContent = text;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    let pendingContribution = null; // { giftId, amount }
+
+    function openModal(gift, amount) {
+      pendingContribution = { giftId: gift.id, amount };
+      const modal = document.getElementById("confirm-modal");
+      document.getElementById("modal-amount").textContent = formatARS(amount);
+      document.getElementById("modal-gift-name").textContent = gift.name;
+      modal.classList.add("show");
+    }
+
+    function closeModal() {
+      const modal = document.getElementById("confirm-modal");
+      modal.classList.remove("show");
+      pendingContribution = null;
+    }
+
+    function createGiftCard(gift) {
+      const current = contributions[gift.id] || 0;
+      const percent = Math.min(100, (current / gift.price) * 100);
+      const isComplete = current >= gift.price;
+
+      const card = document.createElement("article");
+      card.className = "gift-card";
+      card.dataset.id = gift.id;
+
+      card.innerHTML = `
+        <img src="${gift.image}" alt="${gift.imageAlt}" class="gift-image" />
+        <div class="gift-title-row">
+          <h2 class="gift-name">${gift.name}</h2>
+          <span class="gift-price">${formatARS(gift.price)}</span>
+        </div>
+        <p class="gift-desc">${gift.description}</p>
+
+        <div class="progress-container">
+          <div class="progress-label-row">
+            <span>Progreso</span>
+            <span>${percent.toFixed(0)}%</span>
+          </div>
+          <div class="progress-bar-outer">
+            <div class="progress-bar-inner" style="width: ${percent}%;"></div>
+          </div>
+          <div class="progress-amount-row">
+            <span>Aportado: <strong>${formatARS(current)}</strong></span>
+            <span>Falta: <strong>${formatARS(Math.max(gift.price - current, 0))}</strong></span>
+          </div>
+        </div>
+
+        <div class="gift-actions">
+          <div class="amount-row">
+            <input
+              type="number"
+              min="0"
+              step="1000"
+              placeholder="Monto que querés aportar"
+              class="amount-input"
+              ${isComplete ? "disabled" : ""}
+            />
+            <button class="gift-btn" ${isComplete ? "disabled" : ""}>
+              ${isComplete ? "Regalo completado" : "Quiero aportar"}
+            </button>
+          </div>
+          <p class="hint-text">
+            1) Elegí cuánto querés aportar.<br />
+            2) Hacé clic en "Quiero aportar" para ver los datos de transferencia.<br />
+            3) Después de transferir, presioná "Ya transferí".
+          </p>
+          <p class="message"><strong>Mensaje:</strong> ${gift.messageBase}</p>
+        </div>
+      `;
+
+      const input = card.querySelector(".amount-input");
+      const button = card.querySelector(".gift-btn");
+
+      if (!isComplete) {
+        button.addEventListener("click", () => {
+          const raw = input.value.trim();
+          const amount = Number(raw);
+
+          if (!raw || isNaN(amount) || amount <= 0) {
+            showToast("Ingresá un monto válido en pesos.");
+            return;
+          }
+
+          openModal(gift, amount);
+        });
+      }
+
+      return card;
+    }
+
+    function renderGifts() {
+      const grid = document.getElementById("gifts-grid");
+      grid.innerHTML = "";
+      gifts.forEach(gift => {
+        grid.appendChild(createGiftCard(gift));
+      });
+    }
+
+    // Copiar alias (botón principal)
+    document.getElementById("copy-alias").addEventListener("click", async () => {
+      const alias = document.getElementById("alias-text").textContent.trim();
+      try {
+        await navigator.clipboard.writeText(alias);
+        showToast("Alias copiado");
+      } catch {
+        showToast("No se pudo copiar, copiálo a mano 🙂");
+      }
+    });
+
+    // Modal: copiar alias
+    document.getElementById("modal-copy-alias").addEventListener("click", async () => {
+      const alias = document.getElementById("alias-text").textContent.trim();
+      try {
+        await navigator.clipboard.writeText(alias);
+        showToast("Alias copiado");
+      } catch {
+        showToast("No se pudo copiar, copiálo a mano 🙂");
+      }
+    });
+
+    // Modal: confirmar "Ya transferí"
+    document.getElementById("modal-confirm").addEventListener("click", () => {
+      if (!pendingContribution) {
+        closeModal();
+        return;
+      }
+      const { giftId, amount } = pendingContribution;
+      contributions[giftId] = (contributions[giftId] || 0) + amount;
+      saveContributions();
+      closeModal();
+      renderGifts();
+      showToast("¡Gracias por tu aporte! 💜");
+    });
+
+    // Cerrar modal
+    document.getElementById("modal-close").addEventListener("click", closeModal);
+    document.getElementById("confirm-modal").addEventListener("click", (e) => {
+      if (e.target.id === "confirm-modal") {
+        closeModal();
+      }
+    });
+
+    // Inicializar
+    renderGifts();
+  </script>
+</body>
+</html>
